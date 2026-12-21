@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Theme tokens: claude.md section 7. Components reference only these. */
+:root,
+[data-theme="light"] {
+  --bg: #ffffff;
+  --fg: #111111;
+  --button-bg: #f2f2f5;
+  --button-fg: #111111;
+  --accent: #4f46e5;
+  --accent-fg: #ffffff;
+  --danger: #dc2626;
+}
+
+[data-theme="dark"] {
+  --bg: #0f0f12;
+  --fg: #f5f5f7;
+  --button-bg: #1c1c22;
+  --button-fg: #f5f5f7;
+  --accent: #818cf8;
+  --accent-fg: #0f0f12;
+  --danger: #f87171;
+}
+
+[data-theme="color"] {
+  --bg: #ffe8d6;
+  --fg: #3b1f0e;
+  --button-bg: #ffffff;
+  --button-fg: #3b1f0e;
+  --accent: #f97316;
+  --accent-fg: #3b1f0e;
+  --danger: #b91c1c;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-button-bg: var(--button-bg);
+  --color-button-fg: var(--button-fg);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --font-sans:
+    "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
