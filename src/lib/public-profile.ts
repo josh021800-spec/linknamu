@@ -37,28 +37,30 @@ export type PublicProfile = {
 // Placeholder content for the main page until real data is wired up.
 export const DUMMY_PROFILE: PublicProfile = {
   slug: "namu",
-  displayName: "나무 공방",
-  bio: "손으로 만드는 원목 소품과 클래스",
-  avatarUrl: null,
-  theme: "light",
+  displayName: "조세현",
+  bio: "AI개발린이",
+  avatarUrl: "https://placehold.co/150x150/orange/white",
+  theme: "color",
   items: [
     {
       id: "1",
       type: "link",
-      title: "최신 유튜브 영상",
-      url: "https://www.youtube.com/",
+      title: "🐙 깃허브",
+      url: "https://github.com/josh021800-spec",
     },
     {
       id: "2",
       type: "link",
-      title: "인스타그램",
-      url: "https://www.instagram.com/",
+      title: "✍ 블로그",
+      // TODO: replace with the real blog address.
+      url: "https://example.com",
     },
     {
+      // A contact item, not a link: link URLs allow only http(s) (claude.md 5).
       id: "3",
-      type: "link",
-      title: "스마트스토어",
-      url: "https://smartstore.naver.com/",
+      type: "contact",
+      title: "📬 이메일",
+      email: "josh021800@gmail.com",
     },
     { id: "4", type: "header", title: "클래스" },
     {

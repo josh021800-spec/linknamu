@@ -41,7 +41,8 @@
   --color-accent-fg: var(--accent-fg);
   --color-danger: var(--danger);
   --font-sans:
-    "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic",
+    system-ui, sans-serif;
 }
 
 body {
