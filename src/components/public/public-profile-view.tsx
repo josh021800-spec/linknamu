@@ -1,10 +1,6 @@
 import { SITE_NAME } from "@/lib/site";
-import type { PublicItem, PublicProfile } from "@/lib/public-profile";
-
-// Glass card: a translucent button-bg over the page gradient, blurred so the
-// backdrop glows through. Hover only lifts it slightly (no colour jumps).
-const BUTTON_CLASS =
-  "block w-full rounded-2xl border border-button-bg/70 bg-button-bg/50 px-5 py-4 text-center text-[15px] font-semibold tracking-tight text-button-fg shadow-[0_1px_2px_rgb(0_0_0/0.04),0_10px_30px_-14px_rgb(0_0_0/0.18)] backdrop-blur-xl transition duration-300 ease-out hover:-translate-y-0.5 hover:bg-button-bg/70 hover:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_16px_36px_-16px_rgb(0_0_0/0.22)] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+import type { PublicProfile } from "@/lib/public-profile";
+import { LinkList } from "@/components/public/link-list";
 
 export function PublicProfileView({ profile }: { profile: PublicProfile }) {
   return (
@@ -24,13 +20,7 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
             {profile.bio}
           </p>
         )}
-        <ul className="mt-10 flex w-full flex-col gap-3.5">
-          {profile.items.map((item) => (
-            <li key={item.id}>
-              <Item item={item} />
-            </li>
-          ))}
-        </ul>
+        <LinkList slug={profile.slug} items={profile.items} />
       </main>
       <footer className="mt-14 text-center text-xs tracking-wide text-fg/40">
         Made with {SITE_NAME}
@@ -77,28 +67,4 @@ function Avatar({ profile }: { profile: PublicProfile }) {
       {profile.displayName.charAt(0)}
     </div>
   );
-}
-
-function Item({ item }: { item: PublicItem }) {
-  switch (item.type) {
-    case "header":
-      return (
-        <h2 className="pt-4 pb-0.5 text-center text-xs font-semibold tracking-[0.2em] text-fg/45">
-          {item.title}
-        </h2>
-      );
-    case "contact":
-      return (
-        <a href={`mailto:${item.email}`} className={BUTTON_CLASS}>
-          {item.title}
-        </a>
-      );
-    case "link":
-      // TODO: point at /r/{id} once click tracking (FR-31) exists.
-      return (
-        <a href={item.url} rel="noopener noreferrer" className={BUTTON_CLASS}>
-          {item.title}
-        </a>
-      );
-  }
 }

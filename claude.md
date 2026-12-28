@@ -19,7 +19,7 @@
 | 프레임워크 | Next.js (App Router) | 공개 페이지는 SSR |
 | 언어 | TypeScript (strict 모드) | `any` 사용 금지, 불가피하면 주석으로 이유 명시 |
 | 스타일 | Tailwind CSS | 테마는 CSS 변수로 관리 |
-| DB | PostgreSQL + Prisma | 마이그레이션은 `prisma migrate` 사용 |
+| DB | MongoDB (Atlas) + 공식 드라이버 `mongodb` | 연결 문자열은 `MONGODB_URI`. DB 접근은 `src/lib/db.ts`의 `getDb()`로만 |
 | 인증 | Auth.js (카카오, 구글 OAuth) | 세션은 DB 저장 |
 | 이미지 | S3 호환 스토리지 + CDN | 업로드 시 서버에서 리사이즈 |
 | 테스트 | Vitest (단위), Playwright (E2E) | 공개 페이지·리다이렉트는 E2E 필수 |
@@ -47,12 +47,10 @@
 │  │  ├─ editor/             # 링크 편집기 관련
 │  │  └─ public/             # 공개 페이지 전용
 │  └─ lib/
-│     ├─ db.ts               # Prisma 클라이언트
+│     ├─ db.ts               # MongoDB 클라이언트 (getDb)
 │     ├─ validators/         # zod 스키마 (사용자명, URL, 링크)
 │     ├─ auth.ts
 │     └─ analytics.ts
-├─ prisma/
-│  └─ schema.prisma
 ├─ tests/
 │  ├─ unit/
 │  └─ e2e/
@@ -70,7 +68,6 @@ pnpm lint               # ESLint + Prettier 검사
 pnpm typecheck          # tsc --noEmit
 pnpm test               # Vitest 단위 테스트
 pnpm test:e2e           # Playwright E2E 테스트
-pnpm prisma migrate dev # 로컬 DB 마이그레이션
 ```
 
 작업을 마치기 전 `pnpm lint && pnpm typecheck && pnpm test`를 통과시킵니다.
@@ -97,7 +94,7 @@ pnpm prisma migrate dev # 로컬 DB 마이그레이션
 - 로그에 사용자의 IP 전체, 이메일 원문을 남기지 않습니다.
 
 ### 데이터베이스
-- 스키마 변경은 반드시 마이그레이션 파일로 남깁니다. 기존 마이그레이션을 직접 수정하지 않습니다.
+- 컬렉션의 문서 모양은 TypeScript 타입으로, 인덱스는 코드(`createIndex`)로 정의하고 커밋으로 이력을 남깁니다. MongoDB는 마이그레이션 파일이 없으므로, 필드 이름·타입을 바꿀 때는 기존 문서를 옮기는 스크립트를 함께 작성합니다.
 - 목록 조회에는 `user_id`, `position` 인덱스를 사용합니다.
 - 클릭 이벤트는 비동기로 기록하되, 리다이렉트 응답을 기다리게 하지 않습니다.
 
@@ -106,7 +103,7 @@ pnpm prisma migrate dev # 로컬 DB 마이그레이션
 ## 6. 구현 시 주의할 점
 
 1. **리다이렉트 경로**: `/r/{linkId}`는 비공개 링크(`is_visible = false`)나 삭제된 링크에 대해 404를 반환해야 합니다.
-2. **슬러그 충돌**: 사용자명 중복은 DB 유니크 제약으로 막고, 애플리케이션에서는 에러 코드(`P2002`)를 잡아 친절한 메시지를 보여줍니다.
+2. **슬러그 충돌**: 사용자명 중복은 DB 유니크 제약으로 막고, 애플리케이션에서는 MongoDB 중복 키 에러 코드(`11000`)를 잡아 친절한 메시지를 보여줍니다.
 3. **순서 변경**: 드래그 후 `position`을 일괄 갱신하는 API는 트랜잭션으로 처리합니다. 순서가 중복되거나 비지 않도록 주의합니다.
 4. **이미지 업로드**: 원본을 저장하지 않고 512×512 WebP로 변환한 결과만 저장합니다.
 5. **공개 페이지 캐싱**: 프로필·링크가 바뀌면 해당 slug 경로를 재검증(revalidate)합니다.
@@ -138,7 +135,7 @@ pnpm prisma migrate dev # 로컬 DB 마이그레이션
 - **범위 제한**: MVP 제외 범위(3.2)에 해당하는 기능은 요청이 없으면 구현하지 않습니다.
 - **변경 단위**: 한 번의 작업은 한 가지 기능 또는 한 가지 버그 수정에 집중합니다.
 - **테스트 동반**: 검증 로직, 리다이렉트, 순서 변경처럼 깨지기 쉬운 기능은 테스트를 함께 작성합니다.
-- **파괴적 작업 금지**: 마이그레이션에서 컬럼 삭제, 데이터 일괄 삭제, 배포 명령은 사용자 확인 후에만 실행합니다.
+- **파괴적 작업 금지**: 스키마에서 필드 삭제, 데이터 일괄 삭제, 배포 명령은 사용자 확인 후에만 실행합니다.
 - **완료 보고**: 변경한 파일 목록, 실행한 검사 명령과 결과, 남은 TODO를 짧게 정리합니다.
 
 ---
@@ -160,3 +157,4 @@ pnpm prisma migrate dev # 로컬 DB 마이그레이션
 | 날짜 | 내용 | 작성 |
 |---|---|---|
 | 2026-12-20 | 샘플 초안 작성 | — |
+| 2026-12-28 | DB를 PostgreSQL + Prisma에서 MongoDB(Atlas) + 공식 드라이버로 변경 | — |

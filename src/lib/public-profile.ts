@@ -77,3 +77,23 @@ export const DUMMY_PROFILE: PublicProfile = {
     },
   ],
 };
+
+export type ClickableItem = PublicLinkItem | PublicContactItem;
+
+export function isClickable(item: PublicItem): item is ClickableItem {
+  return item.type !== "header";
+}
+
+export function clickTarget(item: ClickableItem): string {
+  return item.type === "link" ? item.url : `mailto:${item.email}`;
+}
+
+// Lookups go through DUMMY_PROFILE until User/Link live in the database.
+export function findProfileBySlug(slug: string): PublicProfile | null {
+  return slug === DUMMY_PROFILE.slug ? DUMMY_PROFILE : null;
+}
+
+export function findClickableItem(linkId: string): ClickableItem | null {
+  const item = DUMMY_PROFILE.items.find((i) => i.id === linkId);
+  return item && isClickable(item) ? item : null;
+}
